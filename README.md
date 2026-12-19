@@ -172,11 +172,19 @@ nslookup mail.geromalogistics.com 8.8.8.8          # expect 192.185.188.86 (not 
 nslookup -type=TXT _dmarc.geromalogistics.com 8.8.8.8
 ```
 
-### Still to do after the move
+### After the move (December 2026)
 
-1. Switch off the old PythonAnywhere web app.
-2. Remove the old redirect to PythonAnywhere in cPanel (it sits in `.htaccess` or under Domains → Redirects). It no longer receives traffic, but leaving it is confusing.
-3. Renew the domain at Namecheap before **10 April 2027**. Consider enabling auto-renew.
+Done:
+
+- The PythonAnywhere web app has been deleted.
+- The old cPanel redirect has been removed, and the old WordPress site has been cleared out of `public_html`. The cPanel web server now returns 403.
+- A zip backup of the old `public_html` (the WordPress site) is kept in the cPanel account. It must stay outside `public_html`. Anything inside `public_html` can be downloaded by anyone on the internet, and a WordPress backup contains `wp-config.php` with the database password.
+- The old HostGator DNS zone (cPanel → Zone Editor) mirrors Cloudflare: root and `www` point to Vercel, and SPF matches. Resolvers that still remember the old nameservers therefore also reach the new site.
+
+Still to do:
+
+- Renew the domain at Namecheap before **10 April 2027**. Consider enabling auto-renew.
+- **If any DNS record changes in Cloudflare** while old caches may still be around, make the same change in the cPanel Zone Editor. This applies to website and email records alike. After a few weeks, nothing reads the cPanel zone any more.
 
 ## What changed from the Django version (v1)
 
@@ -207,7 +215,7 @@ The original site (Django 4.2, SQLite, Bootstrap template) is preserved at git t
 
 ## Content to confirm with Geroma before launch
 
-The contact details, branches and slogan were updated from the company letterhead (December 2026). The items below are still uncertain and are marked `TODO(confirm)` in `src/data/site.js`.
+The contact details, branches and slogan were updated from the company letterhead (December 2026). Mr. Francis has confirmed the head office is at Malaba. The items below are still uncertain and are marked `TODO(confirm)` in `src/data/site.js`.
 
 **Business details:**
 
@@ -241,4 +249,4 @@ The contact details, branches and slogan were updated from the company letterhea
 
 ## Credits
 
-Designed and built by [LARDevs](https://latrondav.github.io/lardfolio/).
+Designed and built by [LARDevs](https://latrondav.dev/).

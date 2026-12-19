@@ -14,6 +14,7 @@ export const SITE = {
   // TODO(confirm): shown as a watermark on the company letterhead (Dec 2026).
   aeo: true,
 
+  // Head office at Malaba confirmed by Mr. Francis Otyama (Dec 2026).
   address: {
     line1: "Plot 122, Gelle Building",
     city: "Malaba",
