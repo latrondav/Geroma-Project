@@ -15,13 +15,14 @@ It is a fast static site with two free tools for importers:
 | Framework | [Astro](https://astro.build) 7, static output | Plain HTML pages; JavaScript loads only on the two tool pages |
 | Styling | One hand-written stylesheet (`src/styles/global.css`) | No Bootstrap or jQuery; uses a self-hosted Manrope font |
 | Data | JSON files in `public/data/` | The tools search in the browser, so no server or database is needed |
-| Hosting | GitHub Pages via GitHub Actions | Free, HTTPS, deploys on every push to `main` |
+| Hosting | [Vercel](https://vercel.com), connected to this GitHub repo | Free, HTTPS, deploys on every push to `main` |
+| DNS | [Cloudflare](https://cloudflare.com) | Free DNS for the website (Vercel) and email (cPanel) records |
 
 There is no backend. The contact form opens the visitor's email app, or WhatsApp once a number is configured, with the message pre-filled.
 
 ## Getting started
 
-Requires Node.js 22.23 or newer (CI uses Node 24). Python 3 is needed only for the data export and link check scripts.
+Requires Node.js 22.23 or newer (Vercel builds with Node 24). Python 3 is needed only for the data export and link check scripts.
 
 ```bash
 npm install
@@ -99,34 +100,87 @@ The "Blog" menu link appears automatically once a published post exists.
 
 For a new tariff edition, either update the script to read the new spreadsheet, or produce JSON with the same `columns` and replace the files.
 
-## Deployment (GitHub Pages)
+## Hosting, domain and email
 
-The workflow `.github/workflows/deploy.yml` runs on every push to `main`: tests, build, link check, then deploy.
+The pieces fit together like this:
 
-One-time setup:
+```
+Namecheap (registrar)  ──nameservers──▶  Cloudflare (DNS)
+                                            ├─ geromalogistics.com, www  ──▶  Vercel (website)
+                                            └─ mail, webmail, cpanel, MX ──▶  HostGator cPanel (email), 192.185.188.86
+```
 
-1. In the repository on GitHub, go to **Settings → Pages → Build and deployment** and set **Source** to **GitHub Actions**.
-2. Push to `main`. The site appears at `https://latrondav.github.io/Geroma-Project/`. The build sets the base path automatically.
-3. **Custom domain:**
-   1. In **Settings → Pages → Custom domain**, enter `geromalogistics.com` and save.
-   2. At the domain registrar, remove the current forwarding/redirect to PythonAnywhere and add these DNS records:
+| Service | Role | Notes |
+| --- | --- | --- |
+| Namecheap | Domain registrar | Registered 2015; **renews 10 April 2027**. Nameservers are set to Cloudflare. |
+| Cloudflare (free plan) | DNS for `geromalogistics.com` | Nameservers `dale.ns.cloudflare.com` and `meadow.ns.cloudflare.com` |
+| Vercel | Hosts the website | Builds from the `main` branch of this repo |
+| HostGator cPanel | Email (and the old cPanel tools) | Server `192.185.188.86`. Its old website redirect to PythonAnywhere is no longer used. |
 
-      | Type | Name | Value |
-      | --- | --- | --- |
-      | A | `@` | `185.199.108.153` |
-      | A | `@` | `185.199.109.153` |
-      | A | `@` | `185.199.110.153` |
-      | A | `@` | `185.199.111.153` |
-      | CNAME | `www` | `latrondav.github.io` |
+### Website on Vercel
 
-   3. After DNS propagates (minutes to a few hours), tick **Enforce HTTPS** in the Pages settings.
-   4. Re-run the workflow (Actions → Deploy to GitHub Pages → Run workflow) so the build switches to the root path.
+The Vercel project imports this GitHub repository and detects Astro automatically:
 
-   **Email warning:** the domain email (e.g. `fotyama@geromalogistics.com`) depends on the domain's MX records. Change only the A/CNAME records above. Do not delete MX or TXT records.
+| Setting | Value |
+| --- | --- |
+| Framework preset | Astro |
+| Build command | `npm run build` (or `npm test && npm run build` to block deploys when the tax tests fail) |
+| Output directory | `dist` |
+| Node.js version | 24.x (Project Settings → Build and Deployment) |
+| Environment variables | None needed |
 
-4. Once the new site is confirmed live on the domain, the PythonAnywhere web app can be switched off.
+- **Production:** every push to `main` deploys to <https://geromalogistics.com>.
+- **Previews:** every other branch and pull request gets its own preview URL, so changes can be checked before merging.
+- **Domains:** `geromalogistics.com` and `www.geromalogistics.com` are added under Project Settings → Domains. Vercel issues the HTTPS certificates.
+- **Rollback:** go to Deployments, choose a previous deployment, and select **Promote to Production**.
 
-**Alternatives.** Cloudflare Pages or Netlify work the same way. Use build command `npm run build` and output folder `dist`; no environment variables are needed on a custom domain.
+### Cloudflare DNS records
+
+**Website records.** These point to Vercel and must stay **DNS only (grey cloud)**. Proxying them through Cloudflare interferes with Vercel's HTTPS certificates.
+
+| Type | Name | Content | Proxy |
+| --- | --- | --- | --- |
+| CNAME | `geromalogistics.com` | `94e87b910e458352.vercel-dns-017.com` (from Vercel) | DNS only |
+| CNAME | `www` | `94e87b910e458352.vercel-dns-017.com` (from Vercel) | DNS only |
+
+If Vercel ever shows a domain as misconfigured, copy the exact values it asks for into these two records.
+
+**Email and cPanel records.** These point to the HostGator server and must stay **DNS only (grey cloud)**. Cloudflare's proxy does not pass email traffic (IMAP, POP or SMTP), so phones and Outlook stop connecting if these are proxied.
+
+| Type | Name | Content | Proxy |
+| --- | --- | --- | --- |
+| MX | `geromalogistics.com` | `mail.geromalogistics.com` (priority 0) | n/a |
+| A | `mail` | `192.185.188.86` | DNS only |
+| A | `webmail`, `cpanel`, `whm`, `webdisk`, `ftp` | `192.185.188.86` | DNS only |
+| A | `autodiscover`, `autoconfig`, `cpcalendars`, `cpcontacts` | `192.185.188.86` | DNS only |
+| TXT | `geromalogistics.com` (SPF) | `v=spf1 ip4:192.185.188.86 mx include:websitewelcome.com ~all` | n/a |
+| TXT | `default._domainkey` (DKIM) | `v=DKIM1; k=rsa; p=…` (copied from cPanel; do not edit) | n/a |
+| TXT | `_dmarc` | `v=DMARC1; p=none;` | n/a |
+
+**Email notes:**
+
+- **Mail app settings.** Server `mail.geromalogistics.com`. Incoming: IMAP on port 993 or POP on 995. Outgoing: SMTP on 465 or 587. Webmail is at <https://webmail.geromalogistics.com>.
+- **SPF.** It lists the cPanel server's IP explicitly. A plain `a` entry would now mean Vercel, because the root domain points there.
+- **DMARC.** It is in monitor-only mode (`p=none`). Once mail has been delivering reliably for a few weeks, it can be tightened to `p=quarantine`.
+- **If email moves.** If the company later moves to another provider (for example Google Workspace or Zoho Mail), replace the MX, SPF and DKIM records with that provider's values. The website records don't need to change.
+
+**Checking from outside:**
+
+```bash
+nslookup -type=MX geromalogistics.com 8.8.8.8      # expect mail.geromalogistics.com
+nslookup mail.geromalogistics.com 8.8.8.8          # expect 192.185.188.86 (not a Cloudflare IP)
+nslookup -type=TXT _dmarc.geromalogistics.com 8.8.8.8
+```
+
+### Still to do after the move
+
+1. Switch off the old PythonAnywhere web app.
+2. Remove the old redirect to PythonAnywhere in cPanel (it sits in `.htaccess` or under Domains → Redirects). It no longer receives traffic, but leaving it is confusing.
+3. Renew the domain at Namecheap before **10 April 2027**. Consider enabling auto-renew.
+
+### GitHub Pages (not used)
+
+`.github/workflows/deploy.yml` can deploy the site to GitHub Pages instead. It is **disabled** on GitHub, because the site is hosted on Vercel. Delete it, or keep it as a fallback: re-enable it with `gh workflow enable "Deploy to GitHub Pages"` and set Settings → Pages → Source to GitHub Actions.
 
 ## What changed from the Django version (v1)
 
