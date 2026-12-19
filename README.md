@@ -178,10 +178,6 @@ nslookup -type=TXT _dmarc.geromalogistics.com 8.8.8.8
 2. Remove the old redirect to PythonAnywhere in cPanel (it sits in `.htaccess` or under Domains → Redirects). It no longer receives traffic, but leaving it is confusing.
 3. Renew the domain at Namecheap before **10 April 2027**. Consider enabling auto-renew.
 
-### GitHub Pages (not used)
-
-`.github/workflows/deploy.yml` can deploy the site to GitHub Pages instead. It is **disabled** on GitHub, because the site is hosted on Vercel. Delete it, or keep it as a fallback: re-enable it with `gh workflow enable "Deploy to GitHub Pages"` and set Settings → Pages → Source to GitHub Actions.
-
 ## What changed from the Django version (v1)
 
 The original site (Django 4.2, SQLite, Bootstrap template) is preserved at git tag **`legacy-django`**.
