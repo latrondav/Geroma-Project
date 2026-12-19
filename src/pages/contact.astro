@@ -1,0 +1,108 @@
+---
+import Base from "../layouts/Base.astro";
+import PageHero from "../components/PageHero.astro";
+import Icon from "../components/Icon.astro";
+import { SITE } from "../data/site.js";
+import { telHref, waHref } from "../lib/url.js";
+const mapSrc = `https://www.google.com/maps?q=${encodeURIComponent(SITE.address.mapQuery)}&output=embed`;
+---
+<Base title="Contact us" description={`Contact ${SITE.name} in Nakawa, Kampala: phone, email and directions.`}>
+  <PageHero eyebrow="Contact" title="Let's get your goods moving" intro="Call, email or send us a message with details of your shipment and we will get back to you." />
+
+  <section class="section">
+    <div class="wrap contact-grid">
+      <div class="grid" style="align-content:start">
+        <div class="card contact-item">
+          <span class="icon-badge"><Icon name="phone" /></span>
+          <div><h3>Call us</h3>{SITE.phones.map((p) => <p><a href={telHref(p)}>{p}</a></p>)}</div>
+        </div>
+        <div class="card contact-item">
+          <span class="icon-badge"><Icon name="mail" /></span>
+          <div><h3>Email</h3><p><a href={`mailto:${SITE.email}`}>{SITE.email}</a></p></div>
+        </div>
+        {SITE.whatsapp && (
+          <div class="card contact-item">
+            <span class="icon-badge"><Icon name="whatsapp" /></span>
+            <div><h3>WhatsApp</h3><p><a href={waHref(SITE.whatsapp)} target="_blank" rel="noopener">Chat with us</a></p></div>
+          </div>
+        )}
+        <div class="card contact-item">
+          <span class="icon-badge red"><Icon name="pin" /></span>
+          <div><h3>Visit us</h3><p>{SITE.address.line1}<br />{SITE.address.city}, {SITE.address.country}</p></div>
+        </div>
+        {SITE.hours && (
+          <div class="card contact-item">
+            <span class="icon-badge"><Icon name="clock" /></span>
+            <div><h3>Opening hours</h3><p>{SITE.hours}</p></div>
+          </div>
+        )}
+      </div>
+
+      <form class="tool-shell" id="contact-form" data-email={SITE.email} data-whatsapp={SITE.whatsapp}>
+        <h2 style="font-size:1.6rem">Send us a message</h2>
+        <p class="muted small">Your message opens in your email app{SITE.whatsapp ? " or WhatsApp" : ""}, ready to send. Nothing is stored on this website.</p>
+        <div class="form-grid">
+          <div class="field"><label for="cf-name">Your name</label><input id="cf-name" name="name" autocomplete="name" required /></div>
+          <div class="field"><label for="cf-phone">Phone (optional)</label><input id="cf-phone" name="phone" type="tel" autocomplete="tel" /></div>
+          <div class="field full">
+            <label for="cf-topic">What do you need help with?</label>
+            <select id="cf-topic" name="topic">
+              <option>Customs clearance</option>
+              <option>Freight forwarding</option>
+              <option>Cargo transportation</option>
+              <option>Tax consultancy / tax estimate</option>
+              <option>Tax declaration training</option>
+              <option>Something else</option>
+            </select>
+          </div>
+          <div class="field full">
+            <label for="cf-message">Message</label>
+            <textarea id="cf-message" name="message" required placeholder="What are you importing or exporting, from where, and when does it arrive?"></textarea>
+          </div>
+        </div>
+        <div class="btn-row" style="margin-top:1.25rem">
+          <button class="btn btn-primary" type="submit" value="email"><Icon name="mail" /> Send by email</button>
+          {SITE.whatsapp && <button class="btn btn-dark" type="submit" value="whatsapp"><Icon name="whatsapp" /> Send on WhatsApp</button>}
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <section class="section white" style="padding-top:0;background:transparent">
+    <div class="wrap">
+      <div class="map">
+        <iframe title={`Map showing ${SITE.address.mapQuery}`} src={mapSrc} loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+      </div>
+    </div>
+  </section>
+</Base>
+<style>
+  .contact-grid { display: grid; gap: 1.5rem; }
+  @media (min-width: 960px) { .contact-grid { grid-template-columns: 0.85fr 1.15fr; } }
+  .contact-item { display: flex; gap: 1rem; align-items: flex-start; padding: 1.25rem 1.4rem; }
+  .contact-item .icon-badge { margin: 0; flex: none; }
+  .contact-item h3 { font-size: 1.05rem; margin-bottom: 0.2rem; }
+  .contact-item p { margin: 0; }
+  .map { border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow); border: 1px solid var(--line); background: #e8eef8; }
+  .map iframe { display: block; width: 100%; height: 380px; border: 0; }
+</style>
+<script>
+  const form = document.getElementById("contact-form") as HTMLFormElement;
+  form.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const via = ((e as SubmitEvent).submitter as HTMLButtonElement | null)?.value ?? "email";
+    const d = new FormData(form);
+    const topic = String(d.get("topic"));
+    const body = [
+      String(d.get("message")),
+      "",
+      `Name: ${d.get("name")}`,
+      d.get("phone") ? `Phone: ${d.get("phone")}` : "",
+    ].filter((l, i) => l || i === 1).join("\n");
+    if (via === "whatsapp") {
+      window.open(`https://wa.me/${form.dataset.whatsapp}?text=${encodeURIComponent(`${topic}\n\n${body}`)}`, "_blank", "noopener");
+    } else {
+      window.location.href = `mailto:${form.dataset.email}?subject=${encodeURIComponent(`Website enquiry: ${topic}`)}&body=${encodeURIComponent(body)}`;
+    }
+  });
+</script>

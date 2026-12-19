@@ -1,0 +1,52 @@
+---
+import { Image } from "astro:assets";
+import Base from "../layouts/Base.astro";
+import PageHero from "../components/PageHero.astro";
+import CtaBand from "../components/CtaBand.astro";
+import { TEAM, DECLARANT_BLURB } from "../data/site.js";
+
+const photos = import.meta.glob<{ default: ImageMetadata }>("../assets/team/*", { eager: true });
+const photoOf = (p: { photo: string }) => (p.photo ? photos[`../assets/team/${p.photo}`]?.default : undefined);
+const initials = (name: string) => name.split(" ").slice(0, 2).map((w) => w[0]).join("");
+const lead = TEAM.find((p) => p.lead)!;
+const others = TEAM.filter((p) => !p.lead);
+const leadPhoto = photoOf(lead);
+---
+<Base title="Our team" description="Meet the Geroma Logistics team: customs and logistics professionals in Kampala.">
+  <PageHero eyebrow="Our team" title="The people behind every clearance" intro="Experienced customs professionals who know the procedures, the systems and the people that keep cargo moving." />
+
+  <section class="section">
+    <div class="wrap">
+      <article class="card lead-person">
+        <div class="person-photo">
+          {leadPhoto ? <Image src={leadPhoto} alt={lead.name} widths={[320, 640]} sizes="320px" /> : <div class="person-initials" aria-hidden="true">{initials(lead.name)}</div>}
+        </div>
+        <div class="person-body">
+          <h2 style="font-size:1.75rem;margin-bottom:.2rem">{lead.name}</h2>
+          <p class="role">{lead.role}</p>
+          {lead.bio?.map((b) => <p>{b}</p>)}
+        </div>
+      </article>
+
+      <div class="grid grid-4" style="margin-top:1.5rem">
+        {others.map((p) => {
+          const img = photoOf(p);
+          return (
+            <article class="card person">
+              <div class="person-photo">
+                {img ? <Image src={img} alt={p.name} widths={[300, 600]} sizes="(min-width: 1000px) 25vw, (min-width: 600px) 50vw, 100vw" /> : <div class="person-initials" aria-hidden="true">{initials(p.name)}</div>}
+              </div>
+              <div class="person-body">
+                <h3>{p.name}</h3>
+                <p class="role">{p.role}</p>
+                {p.bio?.map((b) => <p class="small muted">{b}</p>)}
+                {!p.bio && p.role === "Customs Declarant" && <p class="small muted">{DECLARANT_BLURB}</p>}
+              </div>
+            </article>
+          );
+        })}
+      </div>
+    </div>
+  </section>
+  <CtaBand title="Work with our team" />
+</Base>

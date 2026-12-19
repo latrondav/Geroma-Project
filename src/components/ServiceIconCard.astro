@@ -1,0 +1,12 @@
+---
+import Icon from "./Icon.astro";
+import { url } from "../lib/url.js";
+interface Props { service: { id: string; icon: string; title: string; summary: string } }
+const { service: s } = Astro.props;
+---
+<a class="card card-link" href={url(`/services/#${s.id}`)}>
+  <span class="icon-badge"><Icon name={s.icon} /></span>
+  <h3>{s.title}</h3>
+  <p class="muted">{s.summary}</p>
+  <span class="more">Learn more →</span>
+</a>

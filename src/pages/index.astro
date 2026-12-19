@@ -1,0 +1,114 @@
+---
+import { Image } from "astro:assets";
+import Base from "../layouts/Base.astro";
+import Icon from "../components/Icon.astro";
+import CtaBand from "../components/CtaBand.astro";
+import ServiceIconCard from "../components/ServiceIconCard.astro";
+import { SITE, SERVICES, PARTNERS } from "../data/site.js";
+import { url } from "../lib/url.js";
+import hero from "../assets/photos/about1.jpg";
+import office from "../assets/photos/OfficeShot2.jpg";
+
+const partnerLogos = import.meta.glob<{ default: ImageMetadata }>("../assets/partners/*", { eager: true });
+const years = new Date().getFullYear() - SITE.founded;
+---
+<Base>
+  <section class="hero">
+    <div class="hero-media">
+      <Image src={hero} alt="" widths={[640, 1024, 1600, 2200]} sizes="100vw" loading="eager" fetchpriority="high" />
+    </div>
+    <div class="wrap hero-inner">
+      <span class="eyebrow">Customs clearing &amp; forwarding · Kampala</span>
+      <h1>Your cargo, cleared and delivered without the guesswork.</h1>
+      <p class="lede">
+        {SITE.name} handles customs clearance, freight forwarding and tax consultancy for importers and exporters in Uganda, led by former URA Customs expertise.
+      </p>
+      <div class="btn-row" style="margin-top:2rem">
+        <a class="btn btn-primary" href={url("/tax-estimator/")}><Icon name="calc" /> Estimate import taxes</a>
+        <a class="btn btn-light" href={url("/contact/")}>Talk to our team <Icon name="arrow" /></a>
+      </div>
+      <ul class="hero-facts">
+        <li>Operating since {SITE.founded}</li>
+        <li>Based in Nakawa, Kampala</li>
+        <li>Former URA Customs leadership</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="eyebrow">What we do</span>
+        <h2>End-to-end support for goods moving into and out of Uganda</h2>
+        <p class="lede">From the right HS code to the final delivery, one team takes care of the paperwork, the taxes and the logistics.</p>
+      </div>
+      <div class="grid grid-3">
+        {SERVICES.map((s) => <ServiceIconCard service={s} />)}
+      </div>
+    </div>
+  </section>
+
+  <section class="section navy">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="eyebrow">Free tools</span>
+        <h2>Know your duties before your goods arrive</h2>
+        <p>Look up tariff lines from the EAC Common External Tariff and get an instant estimate of the taxes payable on general goods and motor vehicles.</p>
+      </div>
+      <div class="grid grid-2">
+        <a class="card card-link" href={url("/hs-codes/")}>
+          <span class="icon-badge"><Icon name="search" /></span>
+          <h3>HS code lookup</h3>
+          <p class="muted">Search over 5,900 tariff lines by code or description and see the import duty rate for each.</p>
+          <span class="more">Search HS codes →</span>
+        </a>
+        <a class="card card-link" href={url("/tax-estimator/")}>
+          <span class="icon-badge red"><Icon name="calc" /></span>
+          <h3>Import tax estimator</h3>
+          <p class="muted">Estimate import duty, VAT, withholding tax and levies, including values from the URA motor vehicle guide.</p>
+          <span class="more">Estimate taxes →</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section white">
+    <div class="wrap split">
+      <div>
+        <span class="eyebrow">Why Geroma</span>
+        <h2>Customs know-how from people who have worked on both sides</h2>
+        <p class="lede">
+          Our Executive Director spent more than a decade with the Uganda Revenue Authority, including supervising operations at Malaba Border and working in the Customs Tariff Technical Unit.
+        </p>
+        <p>That experience shapes how we work: accurate classification, compliant declarations and clear advice on what you will pay, so there are no surprises at the border.</p>
+        <div class="stats">
+          <div class="stat"><strong>{years}+ years</strong><span>in clearing and forwarding</span></div>
+          <div class="stat"><strong>10+ years</strong><span>of URA Customs experience in our leadership</span></div>
+        </div>
+        <div class="btn-row" style="margin-top:2rem">
+          <a class="btn btn-ghost" href={url("/about/")}>About Geroma</a>
+          <a class="btn btn-ghost" href={url("/team/")}>Meet the team</a>
+        </div>
+      </div>
+      <div class="photo">
+        <Image src={office} alt="The Geroma Logistics team at work in their Kampala office" widths={[480, 800, 1000]} sizes="(min-width: 900px) 50vw, 100vw" />
+      </div>
+    </div>
+  </section>
+
+  {PARTNERS.length > 0 && (
+    <section class="section" style="padding-bottom:0">
+      <div class="wrap">
+        <span class="eyebrow">Partners</span>
+        <div class="partners">
+          {PARTNERS.map((p) => {
+            const img = partnerLogos[`../assets/partners/${p.logo}`]?.default;
+            return img ? <Image src={img} alt={p.name} height={56} /> : <strong>{p.name}</strong>;
+          })}
+        </div>
+      </div>
+    </section>
+  )}
+
+  <CtaBand />
+</Base>

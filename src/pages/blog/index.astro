@@ -1,0 +1,24 @@
+---
+import Base from "../../layouts/Base.astro";
+import PageHero from "../../components/PageHero.astro";
+import { getPosts } from "../../lib/blog.js";
+import { url } from "../../lib/url.js";
+const posts = await getPosts();
+const fmt = (d: Date) => d.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
+---
+<Base title="Blog" description="Customs, tax and logistics updates for importers in Uganda from Geroma Logistics.">
+  <PageHero eyebrow="Blog" title="News & insights" intro="Customs, tax and logistics updates for importers and exporters in Uganda." />
+  <section class="section">
+    <div class="wrap grid grid-3">
+      {posts.length === 0 && <p class="muted">No posts yet. Check back soon.</p>}
+      {posts.map((p) => (
+        <a class="card card-link" href={url(`/blog/${p.id}/`)}>
+          <span class="muted small">{fmt(p.data.date)}</span>
+          <h2 style="font-size:1.3rem;margin-top:.3rem">{p.data.title}</h2>
+          <p class="muted">{p.data.description}</p>
+          <span class="more">Read more →</span>
+        </a>
+      ))}
+    </div>
+  </section>
+</Base>

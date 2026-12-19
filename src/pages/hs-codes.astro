@@ -1,0 +1,119 @@
+---
+import Base from "../layouts/Base.astro";
+import PageHero from "../components/PageHero.astro";
+import Icon from "../components/Icon.astro";
+import CtaBand from "../components/CtaBand.astro";
+import { url } from "../lib/url.js";
+const examples = ["8703", "mobile phones", "rice", "solar", "tyres", "worn clothing"];
+---
+<Base title="HS code lookup" description="Search HS codes and import duty rates from the EAC Common External Tariff (2022). Free tool by Geroma Logistics, Kampala.">
+  <PageHero eyebrow="Free tool" title="HS code lookup" intro="Search the EAC Common External Tariff by code or description to find the right tariff line and its import duty rate." />
+
+  <section class="section">
+    <div class="wrap">
+      <div class="tool-shell" id="hs-tool" data-src={url("/data/hs-codes.json")} data-estimator={url("/tax-estimator/")}>
+        <label class="visually-hidden" for="hs-q">Search by HS code or description</label>
+        <div class="search-box">
+          <Icon name="search" />
+          <input id="hs-q" type="search" inputmode="search" autocomplete="off" placeholder="Type a code (e.g. 8703.23) or a product (e.g. rice)" />
+        </div>
+        <div class="examples">
+          <span class="muted small">Try:</span>
+          {examples.map((e) => <button type="button" class="chip example" data-q={e}>{e}</button>)}
+        </div>
+        <p class="status" id="hs-status" role="status" aria-live="polite">Loading tariff data…</p>
+        <ol class="results" id="hs-results"></ol>
+        <div style="text-align:center"><button class="btn btn-ghost" id="hs-more" type="button" hidden>Show more results</button></div>
+      </div>
+      <p class="notice" style="margin-top:1.5rem">
+        <strong>Please note:</strong> rates are from the EAC Common External Tariff 2022 as captured on this site and are for guidance only. Rates can change with each budget and some goods attract excise duty or other charges. <a href={url("/contact/")}>Ask us to confirm a classification</a> before you ship.
+      </p>
+    </div>
+  </section>
+  <CtaBand title="Not sure which code applies?" text="Classification decides how much duty you pay. Our team can classify your goods correctly before they ship." />
+</Base>
+
+<style>
+  .examples { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; margin-top: 0.9rem; }
+  .example { border: 0; cursor: pointer; font: inherit; font-size: 0.85rem; font-weight: 700; }
+  .example:hover { background: var(--navy); color: #fff; }
+  .results { list-style: none; margin: 0.5rem 0 0; padding: 0; }
+  :global(.hs-row) {
+    display: grid; gap: 0.35rem 1rem; padding: 1rem 0.25rem; border-top: 1px solid var(--line);
+    grid-template-columns: 1fr;
+  }
+  @media (min-width: 760px) {
+    :global(.hs-row) { grid-template-columns: 8.5rem 1fr auto; align-items: start; }
+  }
+  :global(.hs-row .code) { font-size: 1.02rem; color: var(--navy); }
+  :global(.hs-row .desc) { font-weight: 700; }
+  :global(.hs-row .ctx) { color: var(--muted); font-size: 0.88rem; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  :global(.hs-row .side) { display: flex; flex-direction: column; align-items: flex-start; gap: 0.35rem; }
+  @media (min-width: 760px) { :global(.hs-row .side) { align-items: flex-end; text-align: right; max-width: 16rem; } }
+  :global(.hs-row .side a) { font-size: 0.88rem; font-weight: 700; }
+  :global(.hs-row .unit) { font-size: 0.82rem; color: var(--muted); }
+</style>
+
+<script>
+  import { loadHsCodes, searchHs, rateLabel, rateClass, unitLabel, escapeHtml } from "../lib/hs.js";
+
+  const root = document.getElementById("hs-tool")!;
+  const input = document.getElementById("hs-q") as HTMLInputElement;
+  const status = document.getElementById("hs-status")!;
+  const list = document.getElementById("hs-results")!;
+  const more = document.getElementById("hs-more") as HTMLButtonElement;
+  const PAGE = 50;
+  let items: any[] = [];
+  let matches: any[] = [];
+  let shown = 0;
+
+  function row(i: any) {
+    const est = typeof i.rate === "number"
+      ? `<a href="${root.dataset.estimator}?hs=${encodeURIComponent(i.code)}">Estimate taxes →</a>` : "";
+    return `<li class="hs-row">
+      <span class="code">${escapeHtml(i.code)}</span>
+      <div><div class="desc">${escapeHtml(i.description)}</div>${i.context ? `<div class="ctx">${escapeHtml(i.context)}</div>` : ""}</div>
+      <div class="side"><span class="chip ${rateClass(i)}">Duty: ${escapeHtml(rateLabel(i))}</span>${i.unit ? `<span class="unit">Unit: ${escapeHtml(unitLabel(i.unit))}</span>` : ""}${est}</div>
+    </li>`;
+  }
+
+  function renderMore() {
+    list.insertAdjacentHTML("beforeend", matches.slice(shown, shown + PAGE).map(row).join(""));
+    shown = Math.min(shown + PAGE, matches.length);
+    more.hidden = shown >= matches.length;
+  }
+
+  function run() {
+    const q = input.value;
+    const u = new URL(location.href);
+    q.trim() ? u.searchParams.set("q", q.trim()) : u.searchParams.delete("q");
+    history.replaceState(null, "", u);
+    list.innerHTML = "";
+    shown = 0;
+    if (!q.trim()) {
+      matches = [];
+      more.hidden = true;
+      status.textContent = `${items.length.toLocaleString()} tariff lines loaded. Start typing to search.`;
+      return;
+    }
+    matches = searchHs(items, q);
+    status.textContent = matches.length
+      ? `${matches.length.toLocaleString()} matching tariff line${matches.length === 1 ? "" : "s"}`
+      : "No matches. Try a shorter or more general word, or the first 4 digits of the code.";
+    renderMore();
+  }
+
+  let t: number | undefined;
+  input.addEventListener("input", () => { clearTimeout(t); t = window.setTimeout(run, 150); });
+  more.addEventListener("click", renderMore);
+  document.querySelectorAll<HTMLButtonElement>(".example").forEach((b) =>
+    b.addEventListener("click", () => { input.value = b.dataset.q!; run(); input.focus(); }));
+
+  loadHsCodes(root.dataset.src!)
+    .then((data) => {
+      items = data;
+      input.value = new URL(location.href).searchParams.get("q") ?? input.value;
+      run();
+    })
+    .catch(() => { status.textContent = "Sorry, the tariff data could not be loaded. Please refresh the page."; });
+</script>

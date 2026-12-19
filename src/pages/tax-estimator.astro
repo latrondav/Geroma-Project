@@ -1,0 +1,370 @@
+---
+import Base from "../layouts/Base.astro";
+import PageHero from "../components/PageHero.astro";
+import Icon from "../components/Icon.astro";
+import { TAX_CONFIG } from "../data/tax-config.js";
+import { SITE } from "../data/site.js";
+import { url } from "../lib/url.js";
+const thisYear = new Date().getFullYear();
+---
+<Base title="Import tax estimator" description="Estimate Uganda import duty, VAT, withholding tax and levies on general goods and motor vehicles. Free tool by Geroma Logistics.">
+  <PageHero eyebrow="Free tool" title="Import tax estimator" intro="Get an instant estimate of the taxes payable on general goods or a motor vehicle imported into Uganda." />
+
+  <section class="section">
+    <div class="wrap est-grid" id="estimator"
+      data-hs={url("/data/hs-codes.json")}
+      data-vehicles={url("/data/vehicles.json")}
+      data-email={SITE.email}
+      data-whatsapp={SITE.whatsapp}>
+      <div class="tool-shell">
+        <div class="tabs" role="tablist" aria-label="Type of import">
+          <button role="tab" id="tab-goods" aria-controls="panel-goods" aria-selected="true">General goods</button>
+          <button role="tab" id="tab-vehicle" aria-controls="panel-vehicle" aria-selected="false" tabindex="-1">Motor vehicle</button>
+        </div>
+
+        <!-- General goods -->
+        <form id="panel-goods" role="tabpanel" aria-labelledby="tab-goods" class="est-form" data-kind="goods" novalidate>
+          <div class="form-grid">
+            <div class="field full">
+              <label for="g-hs">HS code</label>
+              <input id="g-hs" name="hs" inputmode="decimal" autocomplete="off" placeholder="e.g. 3926.90.90" required />
+              <span class="hint">Don't know it? <a href={url("/hs-codes/")}>Search HS codes</a>.</span>
+              <div class="hs-info" aria-live="polite"></div>
+            </div>
+            <div class="field">
+              <label for="g-cif">CIF value</label>
+              <input id="g-cif" name="cif" inputmode="decimal" placeholder="e.g. 5000" required />
+              <span class="hint">Cost + insurance + freight</span>
+            </div>
+            <div class="field">
+              <label for="g-cur">Currency</label>
+              <select id="g-cur" name="currency"><option value="USD">USD</option><option value="UGX">UGX</option></select>
+            </div>
+            <div class="field fx-field">
+              <label for="g-fx">Exchange rate (UGX per USD)</label>
+              <input id="g-fx" name="fx" inputmode="decimal" value={TAX_CONFIG.usdToUgx} />
+              <span class="hint">Use the current URA customs rate if you know it</span>
+            </div>
+          </div>
+          <p class="form-error" role="alert"></p>
+          <button class="btn btn-primary" type="submit" style="margin-top:1rem"><Icon name="calc" /> Calculate taxes</button>
+        </form>
+
+        <!-- Motor vehicle -->
+        <form id="panel-vehicle" role="tabpanel" aria-labelledby="tab-vehicle" class="est-form" data-kind="vehicle" hidden novalidate>
+          <div class="field">
+            <label for="v-search">Find your vehicle in the URA value guide <span class="muted">(optional)</span></label>
+            <div style="position:relative">
+              <input id="v-search" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="v-list" aria-describedby="v-status" autocomplete="off" placeholder="e.g. Toyota Harrier 2015" />
+              <ul id="v-list" role="listbox" class="combo-list" hidden></ul>
+            </div>
+            <span class="hint" id="v-status">Type a make, model and year. Selecting a vehicle fills in the details below.</span>
+          </div>
+          <div class="v-picked" aria-live="polite"></div>
+          <div class="form-grid" style="margin-top:1rem">
+            <div class="field">
+              <label for="v-hs">HS code</label>
+              <input id="v-hs" name="hs" inputmode="decimal" autocomplete="off" placeholder="e.g. 8703.23.90" required />
+            </div>
+            <div class="field">
+              <label for="v-year">Year of manufacture</label>
+              <input id="v-year" name="year" inputmode="numeric" placeholder={`e.g. ${thisYear - 8}`} required />
+            </div>
+            <div class="field full"><div class="hs-info" aria-live="polite"></div></div>
+            <div class="field">
+              <label for="v-cif">CIF value</label>
+              <input id="v-cif" name="cif" inputmode="decimal" placeholder="e.g. 6500" required />
+            </div>
+            <div class="field">
+              <label for="v-cur">Currency</label>
+              <select id="v-cur" name="currency"><option value="USD">USD</option><option value="UGX">UGX</option></select>
+            </div>
+            <div class="field full fx-field">
+              <label for="v-fx">Exchange rate (UGX per USD)</label>
+              <input id="v-fx" name="fx" inputmode="decimal" value={TAX_CONFIG.usdToUgx} />
+            </div>
+          </div>
+          <p class="form-error" role="alert"></p>
+          <button class="btn btn-primary" type="submit" style="margin-top:1rem"><Icon name="calc" /> Calculate taxes</button>
+        </form>
+      </div>
+
+      <aside class="result-col">
+        <div class="tool-shell result" id="result" tabindex="-1">
+          <div class="result-empty">
+            <span class="icon-badge red"><Icon name="calc" /></span>
+            <h2 style="font-size:1.35rem">Your estimate will appear here</h2>
+            <p class="muted">Enter the HS code and CIF value, then press <strong>Calculate taxes</strong>.</p>
+          </div>
+        </div>
+        <p class="notice small" style="margin-top:1rem">
+          <strong>Estimate only.</strong> Rates and fees were last reviewed in {TAX_CONFIG.asOf}. Actual taxes are assessed by URA and may include excise duty, other levies or a different customs value. Contact Geroma for a confirmed quotation.
+        </p>
+      </aside>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .est-grid { display: grid; gap: 1.5rem; align-items: start; }
+  @media (min-width: 1000px) { .est-grid { grid-template-columns: 1.1fr 0.9fr; } .result-col { position: sticky; top: 92px; } }
+  .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 0.35rem; padding: 0.35rem; background: var(--sand); border-radius: 999px; margin-bottom: 1.5rem; }
+  .tabs button { font: inherit; font-weight: 700; min-height: 44px; border: 0; border-radius: 999px; background: transparent; color: var(--ink-2); cursor: pointer; }
+  .tabs button[aria-selected="true"] { background: var(--navy); color: #fff; box-shadow: var(--shadow); }
+  .form-error { color: var(--red-2); font-weight: 700; margin: 0.75rem 0 0; min-height: 0; }
+  .form-error:empty { display: none; }
+  :global(.hs-info:not(:empty)) { margin-top: 0.4rem; padding: 0.75rem 0.9rem; border-radius: var(--radius-sm); background: #f1f5fb; font-size: 0.92rem; }
+  :global(.hs-info.warn) { background: var(--warn-bg); border: 1px solid var(--warn-line); }
+  :global(.sib-list) { display: flex; flex-direction: column; align-items: flex-start; gap: 0.4rem; margin-top: 0.5rem; }
+  :global(.sib) { border: 1px solid #cfd6e1; background: #fff; cursor: pointer; font: inherit; font-size: 0.85rem; text-align: left; padding: 0.35rem 0.7rem; border-radius: 8px; }
+  :global(.sib:hover) { background: var(--navy); color: #fff; }
+  .combo-list {
+    position: absolute; z-index: 10; left: 0; right: 0; top: calc(100% + 4px);
+    list-style: none; margin: 0; padding: 0.35rem; max-height: 320px; overflow: auto;
+    background: #fff; border: 1.5px solid #cfd6e1; border-radius: var(--radius-sm); box-shadow: 0 16px 32px rgb(13 27 46 / 14%);
+  }
+  :global(.combo-list li) { padding: 0.6rem 0.75rem; border-radius: 6px; cursor: pointer; font-size: 0.95rem; }
+  :global(.combo-list li small) { display: block; color: var(--muted); }
+  :global(.combo-list li[aria-selected="true"]), :global(.combo-list li:hover) { background: #e8eef8; }
+  :global(.v-picked:not(:empty)) { margin-top: 0.9rem; padding: 0.75rem 0.9rem; border-radius: var(--radius-sm); background: #e3f4ea; font-size: 0.92rem; }
+  .result-empty { text-align: center; padding: 1.5rem 0.5rem; }
+  .result-empty .icon-badge { margin-inline: auto; }
+  :global(.breakdown) { width: 100%; border-collapse: collapse; margin: 1rem 0; }
+  :global(.breakdown th), :global(.breakdown td) { padding: 0.6rem 0; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+  :global(.breakdown td.amt) { text-align: right; font-variant-numeric: tabular-nums; font-weight: 700; white-space: nowrap; padding-left: 1rem; }
+  :global(.breakdown .basis) { display: block; color: var(--muted); font-size: 0.82rem; font-weight: 500; }
+  :global(.breakdown tfoot td), :global(.breakdown tfoot th) { border: 0; padding-top: 1rem; font-size: 1.2rem; font-weight: 800; color: var(--navy); }
+  :global(.result-meta) { display: grid; grid-template-columns: auto 1fr; gap: 0.2rem 1rem; font-size: 0.9rem; color: var(--ink-2); margin: 0; }
+  :global(.result-meta dt) { color: var(--muted); }
+  :global(.result-meta dd) { margin: 0; font-weight: 600; }
+  @media print {
+    :global(.site-header), :global(.site-footer), .page-hero, .tool-shell:not(.result), .result-actions { display: none !important; }
+    .est-grid { display: block; }
+    .result { box-shadow: none; border: 0; }
+  }
+</style>
+
+<script>
+  import { generalGoods, motorVehicle, normaliseHsCode, usableRate } from "../lib/tax.js";
+  import { loadHsCodes, rateLabel, escapeHtml } from "../lib/hs.js";
+  import { TAX_CONFIG } from "../data/tax-config.js";
+
+  const root = document.getElementById("estimator")!;
+  const result = document.getElementById("result")!;
+  const ugx = (n: number) => `UGX ${Math.round(n).toLocaleString("en-US")}`;
+  const num = (s: string) => parseFloat(String(s).replace(/[,\s]/g, ""));
+
+  // ---- Tabs
+  const tabs = [...document.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
+  function selectTab(tab: HTMLButtonElement) {
+    tabs.forEach((t) => {
+      const on = t === tab;
+      t.setAttribute("aria-selected", String(on));
+      t.tabIndex = on ? 0 : -1;
+      document.getElementById(t.getAttribute("aria-controls")!)!.hidden = !on;
+    });
+  }
+  tabs.forEach((t, i) => {
+    t.addEventListener("click", () => selectTab(t));
+    t.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
+        const next = tabs[(i + (e.key === "ArrowRight" ? 1 : tabs.length - 1)) % tabs.length];
+        selectTab(next); next.focus();
+      }
+    });
+  });
+
+  // ---- Tariff data
+  let byCode = new Map<string, any>();
+  const hsReady = loadHsCodes(root.dataset.hs!).then((items) => { byCode = new Map(items.map((i: any) => [i.code, i])); });
+
+  function describeHs(form: HTMLFormElement) {
+    const input = form.querySelector<HTMLInputElement>('[name="hs"]')!;
+    const box = form.querySelector<HTMLElement>(".hs-info")!;
+    const code = normaliseHsCode(input.value);
+    box.classList.remove("warn");
+    if (!input.value.trim()) { box.innerHTML = ""; return null; }
+    const item = byCode.get(code);
+    if (!item) {
+      box.classList.add("warn");
+      const digits = code.replace(/\D/g, "");
+      if (digits.length < 8) { box.innerHTML = "Enter the full 8-digit code, e.g. 8703.23.90."; return null; }
+      // Codes from the vehicle guide sometimes use national or older sub-codes not in the
+      // 2022 tariff table. Offer the lines under the same 6-digit heading; never pick one silently.
+      const siblings = [...byCode.values()].filter((i) => i.digits.startsWith(digits.slice(0, 6)));
+      box.innerHTML = `No tariff line found for <strong>${escapeHtml(code)}</strong> in the EAC CET 2022 table.${
+        siblings.length
+          ? `<br>Choose the line that fits your goods, or ask us to confirm:<div class="sib-list">${siblings
+              .map((s) => `<button type="button" class="chip sib" data-code="${escapeHtml(s.code)}">${escapeHtml(s.code)} · ${escapeHtml(s.description)} · ${escapeHtml(rateLabel(s))}</button>`)
+              .join("")}</div>`
+          : ` Check the code in the <a href="${escapeHtml(root.dataset.hs!.replace(/data\/hs-codes\.json$/, "hs-codes/"))}">HS code lookup</a>.`
+      }`;
+      box.querySelectorAll<HTMLButtonElement>(".sib").forEach((b) =>
+        b.addEventListener("click", () => { input.value = b.dataset.code!; describeHs(form); }));
+      return null;
+    }
+    if (!usableRate(item.rate)) box.classList.add("warn");
+    box.innerHTML = `<strong>${escapeHtml(item.code)}</strong> · ${escapeHtml(item.description)}<br><span class="muted">${escapeHtml(item.context)}</span><br>Import duty: <strong>${escapeHtml(rateLabel(item))}</strong>${
+      usableRate(item.rate) ? "" : "<br>This line has a compound or unlisted rate, so it can't be estimated automatically. Please contact us for a quote."}`;
+    return item;
+  }
+
+  document.querySelectorAll<HTMLFormElement>(".est-form").forEach((form) => {
+    const hs = form.querySelector<HTMLInputElement>('[name="hs"]')!;
+    const cur = form.querySelector<HTMLSelectElement>('[name="currency"]')!;
+    const fxField = form.querySelector<HTMLElement>(".fx-field")!;
+    hs.addEventListener("input", () => hsReady.then(() => describeHs(form)));
+    hs.addEventListener("blur", () => { const n = normaliseHsCode(hs.value); if (n !== hs.value.trim()) { hs.value = n; hsReady.then(() => describeHs(form)); } });
+    cur.addEventListener("change", () => { fxField.hidden = cur.value === "UGX"; });
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      await hsReady;
+      const err = form.querySelector<HTMLElement>(".form-error")!;
+      err.textContent = "";
+      const item = describeHs(form);
+      const d = new FormData(form);
+      const cif = num(String(d.get("cif")));
+      const fx = num(String(d.get("fx")));
+      const currency = String(d.get("currency")) as "USD" | "UGX";
+      try {
+        if (!item) throw new Error("Please enter a valid HS code.");
+        if (!usableRate(item.rate)) throw new Error("This HS code has a compound or unlisted duty rate. Please contact us for a quote.");
+        if (!(cif > 0)) throw new Error("Please enter the CIF value as a number greater than zero.");
+        if (currency === "USD" && !(fx > 0)) throw new Error("Please enter a valid exchange rate.");
+        const cfg = { ...TAX_CONFIG, usdToUgx: fx || TAX_CONFIG.usdToUgx };
+        if (form.dataset.kind === "vehicle") {
+          const year = parseInt(String(d.get("year")), 10);
+          if (!(year > 1950 && year <= new Date().getFullYear() + 1)) throw new Error("Please enter a valid year of manufacture.");
+          show(motorVehicle({ cif, currency, dutyRate: item.rate, yearOfManufacture: year }, cfg), item, { cif, currency, kind: "Motor vehicle", extra: [["Year of manufacture", String(year)], ...picked] });
+        } else {
+          show(generalGoods({ cif, currency, dutyRate: item.rate }, cfg), item, { cif, currency, kind: "General goods", extra: [] });
+        }
+      } catch (ex: any) {
+        err.textContent = ex.message;
+      }
+    });
+  });
+
+  // ---- Result
+  function show(r: any, item: any, ctx: { cif: number; currency: string; kind: string; extra: string[][] }) {
+    const cifText = ctx.currency === "UGX" ? ugx(ctx.cif) : `USD ${ctx.cif.toLocaleString("en-US", { maximumFractionDigits: 2 })}`;
+    const meta: string[][] = [
+      ["Type", ctx.kind],
+      ["HS code", `${item.code}: ${item.description}`],
+      ["CIF value", cifText],
+      ...(ctx.currency === "UGX" ? [] : [["Exchange rate", `UGX ${r.exchangeRate.toLocaleString("en-US")} per USD`]]),
+      ["CIF in UGX", ugx(r.convertedCif)],
+      ...ctx.extra,
+    ];
+    const summary = [`Tax estimate (${ctx.kind})`, ...meta.map(([k, v]) => `${k}: ${v}`), "", ...r.lines.map((l: any) => `${l[0]}: ${ugx(l[1])}`), `Total: ${ugx(r.total)}`].join("\n");
+    const ask = `Hello Geroma, please confirm this estimate:\n\n${summary}`;
+    const wa = root.dataset.whatsapp;
+    result.innerHTML = `
+      <span class="eyebrow">Estimated taxes</span>
+      <div style="font-size:2.1rem;font-weight:800;color:var(--navy);line-height:1.1">${ugx(r.total)}</div>
+      <p class="muted small" style="margin:.35rem 0 1rem">Total payable to URA (estimate, rounded to the nearest shilling)</p>
+      <dl class="result-meta">${meta.map(([k, v]) => `<dt>${escapeHtml(k)}</dt><dd>${escapeHtml(v)}</dd>`).join("")}</dl>
+      <table class="breakdown">
+        <thead><tr><th scope="col">Tax</th><th scope="col" style="text-align:right">Amount</th></tr></thead>
+        <tbody>${r.lines.map((l: any) => `<tr><th scope="row">${escapeHtml(l[0])}<span class="basis">${escapeHtml(l[2])}</span></th><td class="amt">${ugx(l[1])}</td></tr>`).join("")}</tbody>
+        <tfoot><tr><th scope="row">Total</th><td class="amt">${ugx(r.total)}</td></tr></tfoot>
+      </table>
+      <div class="btn-row result-actions">
+        ${wa ? `<a class="btn btn-primary" target="_blank" rel="noopener" href="https://wa.me/${wa}?text=${encodeURIComponent(ask)}">Confirm on WhatsApp</a>` : ""}
+        <a class="btn ${wa ? "btn-ghost" : "btn-primary"}" href="mailto:${root.dataset.email}?subject=${encodeURIComponent("Tax estimate: please confirm")}&body=${encodeURIComponent(ask)}">Ask Geroma to confirm</a>
+        <button class="btn btn-ghost" type="button" onclick="window.print()">Print</button>
+      </div>`;
+    if (window.matchMedia("(max-width: 999px)").matches) result.scrollIntoView({ behavior: "smooth", block: "start" });
+    result.focus({ preventScroll: true });
+  }
+
+  // ---- Vehicle guide combobox (data loads on first use)
+  let picked: string[][] = [];
+  const vSearch = document.getElementById("v-search") as HTMLInputElement;
+  const vList = document.getElementById("v-list")!;
+  const vStatus = document.getElementById("v-status")!;
+  const vPicked = document.querySelector<HTMLElement>(".v-picked")!;
+  const vForm = document.getElementById("panel-vehicle") as HTMLFormElement;
+  let vehicles: any[] | null = null;
+  let vLoading: Promise<void> | null = null;
+  let vMatches: any[] = [];
+  let active = -1;
+
+  function loadVehicles() {
+    vLoading ??= fetch(root.dataset.vehicles!)
+      .then((r) => { if (!r.ok) throw new Error(); return r.json(); })
+      .then((j) => {
+        vehicles = j.items.map((v: any[]) => ({ d: v[0], hs: v[1], coo: v[2], yom: v[3], eng: v[4], cif: v[5], lc: `${v[0]} ${v[3]} ${v[4]}`.toLowerCase() }));
+        vStatus.textContent = `${vehicles!.length.toLocaleString()} vehicles in the guide. Type a make, model and year.`;
+        if (vSearch.value) searchVehicles();
+      })
+      .catch(() => { vStatus.textContent = "The vehicle guide could not be loaded. You can still enter the details manually."; });
+    return vLoading;
+  }
+
+  function closeList() { vList.hidden = true; vSearch.setAttribute("aria-expanded", "false"); vSearch.removeAttribute("aria-activedescendant"); active = -1; }
+
+  function searchVehicles() {
+    if (!vehicles) { vStatus.textContent = "Loading the vehicle value guide…"; loadVehicles(); return; }
+    const tokens = vSearch.value.toLowerCase().split(/\s+/).filter(Boolean);
+    if (!tokens.length || vSearch.value.trim().length < 2) { closeList(); return; }
+    const out = [];
+    for (const v of vehicles) { if (tokens.every((t) => v.lc.includes(t))) { out.push(v); if (out.length >= 40) break; } }
+    vMatches = out;
+    active = -1;
+    vList.innerHTML = out.length
+      ? out.map((v, i) => `<li role="option" id="v-opt-${i}" data-i="${i}" aria-selected="false">${escapeHtml(v.d)}<small>${[v.yom, v.eng, v.coo, v.cif != null ? `CIF USD ${v.cif.toLocaleString("en-US")}` : ""].filter(Boolean).map(escapeHtml).join(" · ")}</small></li>`).join("")
+      : `<li aria-disabled="true">No vehicles match. Try fewer words, or enter the details below.</li>`;
+    vList.hidden = false;
+    vSearch.setAttribute("aria-expanded", "true");
+  }
+
+  function pick(i: number) {
+    const v = vMatches[i];
+    if (!v) return;
+    vSearch.value = v.d;
+    closeList();
+    (vForm.querySelector('[name="hs"]') as HTMLInputElement).value = v.hs;
+    (vForm.querySelector('[name="year"]') as HTMLInputElement).value = v.yom;
+    if (v.cif != null) (vForm.querySelector('[name="cif"]') as HTMLInputElement).value = String(v.cif);
+    const cur = vForm.querySelector('[name="currency"]') as HTMLSelectElement;
+    cur.value = "USD"; cur.dispatchEvent(new Event("change"));
+    picked = [["Vehicle", v.d], ...(v.eng ? [["Engine", v.eng]] : []), ...(v.coo ? [["Country of origin", v.coo]] : [])];
+    vPicked.innerHTML = `Selected: <strong>${escapeHtml(v.d)}</strong>${v.eng ? ` · ${escapeHtml(v.eng)}` : ""}${v.coo ? ` · ${escapeHtml(v.coo)}` : ""}. CIF value from the URA guide (USD). Edit any field if needed.`;
+    hsReady.then(() => describeHs(vForm));
+  }
+
+  function setActive(i: number) {
+    const opts = [...vList.querySelectorAll<HTMLElement>('[role="option"]')];
+    if (!opts.length) return;
+    active = (i + opts.length) % opts.length;
+    opts.forEach((o, j) => o.setAttribute("aria-selected", String(j === active)));
+    vSearch.setAttribute("aria-activedescendant", opts[active].id);
+    opts[active].scrollIntoView({ block: "nearest" });
+  }
+
+  let vt: number | undefined;
+  vSearch.addEventListener("focus", loadVehicles, { once: true });
+  vSearch.addEventListener("input", () => { picked = []; vPicked.innerHTML = ""; clearTimeout(vt); vt = window.setTimeout(searchVehicles, 120); });
+  vSearch.addEventListener("keydown", (e) => {
+    if (vList.hidden) return;
+    if (e.key === "ArrowDown") { e.preventDefault(); setActive(active + 1); }
+    else if (e.key === "ArrowUp") { e.preventDefault(); setActive(active - 1); }
+    else if (e.key === "Enter" && active >= 0) { e.preventDefault(); pick(active); }
+    else if (e.key === "Escape") closeList();
+  });
+  vList.addEventListener("mousedown", (e) => {
+    const li = (e.target as HTMLElement).closest<HTMLElement>("[data-i]");
+    if (li) { e.preventDefault(); pick(Number(li.dataset.i)); }
+  });
+  vSearch.addEventListener("blur", () => setTimeout(closeList, 100));
+
+  // ---- Prefill from ?hs= (link from the HS code lookup)
+  const pre = new URL(location.href).searchParams.get("hs");
+  if (pre) {
+    const target = pre.startsWith("87") ? vForm : (document.getElementById("panel-goods") as HTMLFormElement);
+    if (target === vForm) selectTab(tabs[1]);
+    (target.querySelector('[name="hs"]') as HTMLInputElement).value = normaliseHsCode(pre);
+    hsReady.then(() => describeHs(target));
+  }
+</script>

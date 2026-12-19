@@ -1,2 +1,11 @@
-.idea
+node_modules/
+dist/
+.astro/
 .env
+.env.*
+.idea/
+.vscode/
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db

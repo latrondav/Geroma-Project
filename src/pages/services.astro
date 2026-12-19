@@ -1,0 +1,36 @@
+---
+import Base from "../layouts/Base.astro";
+import PageHero from "../components/PageHero.astro";
+import CtaBand from "../components/CtaBand.astro";
+import Icon from "../components/Icon.astro";
+import { SERVICES } from "../data/site.js";
+import { url } from "../lib/url.js";
+---
+<Base title="Services" description="Customs clearance, freight forwarding, cargo transportation, tax consultancy and tax declaration training in Kampala, Uganda.">
+  <PageHero eyebrow="Services" title="Everything your shipment needs, under one roof" intro="Whether you import once a year or every week, we handle the documents, the taxes and the logistics." />
+  <section class="section">
+    <div class="wrap grid" style="gap:1.5rem">
+      {SERVICES.map((s, i) => (
+        <article class="card service-row" id={s.id}>
+          <span class={`icon-badge ${i % 2 ? "red" : ""}`}><Icon name={s.icon} /></span>
+          <div>
+            <h2 style="font-size:1.5rem">{s.title}</h2>
+            <p class="lede" style="font-size:1.1rem">{s.summary}</p>
+            <ul class="checklist">{s.points.map((p) => <li>{p}</li>)}</ul>
+            {s.id === "tax-consultancy" && (
+              <div class="btn-row" style="margin-top:1.25rem">
+                <a class="btn btn-dark" href={url("/tax-estimator/")}>Try the tax estimator</a>
+                <a class="btn btn-ghost" href={url("/hs-codes/")}>Look up an HS code</a>
+              </div>
+            )}
+          </div>
+        </article>
+      ))}
+    </div>
+  </section>
+  <CtaBand />
+</Base>
+<style>
+  .service-row { display: grid; gap: 1rem 1.5rem; scroll-margin-top: 96px; }
+  @media (min-width: 720px) { .service-row { grid-template-columns: auto 1fr; padding: 2rem 2.25rem; } }
+</style>

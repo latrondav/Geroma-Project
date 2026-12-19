@@ -1,0 +1,26 @@
+---
+import Icon from "./Icon.astro";
+import { SITE } from "../data/site.js";
+import { url, telHref, waHref } from "../lib/url.js";
+interface Props { title?: string; text?: string }
+const {
+  title = "Have goods on the way?",
+  text = "Tell us what you are importing and we will advise on classification, taxes and the fastest route to release.",
+} = Astro.props;
+---
+<section class="section">
+  <div class="wrap">
+    <div class="cta-band">
+      <div>
+        <h2>{title}</h2>
+        <p>{text}</p>
+      </div>
+      <div class="btn-row">
+        {SITE.whatsapp
+          ? <a class="btn btn-primary" href={waHref(SITE.whatsapp, "Hello Geroma, I would like help clearing a shipment.")} target="_blank" rel="noopener"><Icon name="whatsapp" /> WhatsApp us</a>
+          : <a class="btn btn-primary" href={url("/contact/")}><Icon name="mail" /> Contact us</a>}
+        <a class="btn btn-light" href={telHref(SITE.phones[0])}><Icon name="phone" /> Call {SITE.phones[0]}</a>
+      </div>
+    </div>
+  </div>
+</section>

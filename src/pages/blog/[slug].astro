@@ -1,0 +1,29 @@
+---
+import { render } from "astro:content";
+import Base from "../../layouts/Base.astro";
+import PageHero from "../../components/PageHero.astro";
+import CtaBand from "../../components/CtaBand.astro";
+import { getPosts } from "../../lib/blog.js";
+import { url } from "../../lib/url.js";
+
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  return posts.map((post) => ({ params: { slug: post.id }, props: { post } }));
+}
+const { post } = Astro.props;
+const { Content } = await render(post);
+const date = post.data.date.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
+---
+<Base title={post.data.title} description={post.data.description}>
+  <PageHero eyebrow={`${date} · ${post.data.author}`} title={post.data.title} intro={post.data.description} />
+  <section class="section white">
+    <article class="wrap prose"><Content /></article>
+    <p class="wrap" style="max-width:740px;margin-top:2rem"><a href={url("/blog/")}>← All posts</a></p>
+  </section>
+  <CtaBand />
+</Base>
+<style>
+  .prose { max-width: 740px; font-size: 1.1rem; }
+  .prose :global(h2) { margin-top: 2rem; font-size: 1.6rem; }
+  .prose :global(img) { border-radius: var(--radius); }
+</style>
