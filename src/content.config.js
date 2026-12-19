@@ -8,7 +8,7 @@ const blog = defineCollection({
     title: z.string(),
     description: z.string(),
     date: z.coerce.date(),
-    author: z.string().default("Geroma Logistics"),
+    author: z.string().default("Geroma Limited"),
     draft: z.boolean().default(false),
   }),
 });

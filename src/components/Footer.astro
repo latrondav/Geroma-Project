@@ -1,6 +1,6 @@
 ---
 import { Image } from "astro:assets";
-import logo from "../assets/logo.png";
+import logo from "../assets/logo-full-white.png";
 import Icon from "./Icon.astro";
 import { SITE, SERVICES } from "../data/site.js";
 import { url, telHref, waHref } from "../lib/url.js";
@@ -10,8 +10,8 @@ const year = new Date().getFullYear();
 <footer class="site-footer">
   <div class="wrap footer-grid">
     <div class="footer-brand">
-      <Image src={logo} alt={SITE.name} width={128} />
-      <p><strong style="color:#fff">{SITE.name}</strong><br />Customs clearing and forwarding agent based in Kampala, Uganda.</p>
+      <Image src={logo} alt={SITE.name} width={300} class="footer-logo" />
+      <p><strong style="color:#fff">{SITE.strapline}</strong><br /><em>&ldquo;{SITE.tagline}&rdquo;</em></p>
       {socials.length > 0 && (
         <div class="socials">
           {socials.map(([name, href]) => (
@@ -40,9 +40,9 @@ const year = new Date().getFullYear();
     <div>
       <h3>Get in touch</h3>
       <ul>
-        <li>{SITE.address.line1}<br />{SITE.address.city}, {SITE.address.country}</li>
+        <li>{SITE.address.line1}<br />{SITE.address.city}, {SITE.address.country}<br />{SITE.address.postal}</li>
         {SITE.phones.map((p) => <li><a href={telHref(p)}>{p}</a></li>)}
-        <li><a href={`mailto:${SITE.email}`}>{SITE.email}</a></li>
+        {SITE.emails.map((e) => <li><a href={`mailto:${e}`}>{e}</a></li>)}
         {SITE.whatsapp && <li><a href={waHref(SITE.whatsapp)} rel="noopener" target="_blank">WhatsApp us</a></li>}
         {SITE.hours && <li>{SITE.hours}</li>}
       </ul>

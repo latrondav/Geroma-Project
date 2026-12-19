@@ -1,6 +1,6 @@
 ---
 import { Image } from "astro:assets";
-import logo from "../assets/logo.png";
+import logo from "../assets/logo-mark.png";
 import Icon from "./Icon.astro";
 import { NAV, SITE } from "../data/site.js";
 import { url } from "../lib/url.js";
@@ -15,8 +15,8 @@ if (hasPosts) items.push({ href: "/blog/", label: "Blog" });
 <header class="site-header">
   <div class="wrap header-inner">
     <a class="brand" href={url("/")} aria-label={`${SITE.name}, home`}>
-      <Image src={logo} alt="" width={104} loading="eager" />
-      <span class="brand-name">Geroma Logistics<small>Clearing &amp; Forwarding</small></span>
+      <Image src={logo} alt="" width={96} loading="eager" />
+      <span class="brand-name">{SITE.name}<small>Clearing &amp; Freight Forwarders</small></span>
     </a>
     <button class="menu-btn" type="button" aria-expanded="false" aria-controls="site-nav">
       <Icon name="menu" class="menu-icon" /> Menu

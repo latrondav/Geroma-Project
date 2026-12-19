@@ -3,7 +3,7 @@
   "version": "2.0.0",
   "private": true,
   "type": "module",
-  "description": "Website for Geroma Logistics Limited: customs clearance, freight forwarding and tax consultancy, Kampala.",
+  "description": "Website for Geroma Limited: international clearing & freight forwarders, Malaba and branches across Uganda and Kenya.",
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",

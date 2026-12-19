@@ -4,28 +4,46 @@
  * to be checked with Geroma before launch: see "Content to confirm" in README.md.
  */
 export const SITE = {
-  name: "Geroma Logistics Limited",
-  shortName: "Geroma Logistics",
-  tagline: "Empowering trade, innovating solutions, motivating success.",
+  name: "Geroma Limited",
+  shortName: "Geroma",
+  strapline: "International Clearing & Freight Forwarders",
+  tagline: "Your Tax Defender",
   description:
-    "Geroma Logistics Limited is a Kampala-based customs clearing and forwarding agent offering customs clearance, freight forwarding, cargo transport and tax consultancy, with free HS code and import tax tools.",
+    "Geroma Limited is an international clearing and freight forwarding company with its head office at Malaba and branches at border points across Uganda and in Mombasa, Kenya. Customs clearance, freight forwarding, cargo transport and tax consultancy.",
   founded: 2005, // TODO(confirm): history says 2005; the Executive Director joined in 2012.
+  // TODO(confirm): shown as a watermark on the company letterhead (Dec 2026).
+  aeo: true,
 
   address: {
-    line1: "RichFlo House, Nakawa",
-    city: "Kampala",
+    line1: "Plot 122, Gelle Building",
+    city: "Malaba",
     country: "Uganda",
-    mapQuery: "Nakawa, Kampala, Uganda", // TODO(confirm): exact building / pin
+    postal: "P.O. Box 10606, Kampala, Uganda",
+    mapQuery: "Malaba, Uganda", // TODO(confirm): exact pin for Gelle Building
   },
-  email: "info@geromalogistics.com",
-  // TODO(confirm): these look like placeholders from the template (123654 / 987456).
-  phones: ["+256 701 123654", "+256 787 987456"],
-  // Set to a full international number without "+" or spaces (e.g. "256701234567") to show WhatsApp buttons.
+  // From the company letterhead (Dec 2026). The first email/phone is the main one.
+  emails: ["fotyama@geromalogistics.com", "fotyama@yahoo.co.uk"],
+  phones: ["+256 782 642 882", "+256 777 734 159", "+254 720 971 599"],
+  // Set to a full international number without "+" or spaces (e.g. "256782642882") to show WhatsApp buttons.
   whatsapp: "",
   hours: "", // e.g. "Mon–Fri 8:00–17:30, Sat 9:00–13:00"
   // Add real profile URLs to show icons in the footer. Empty values are hidden.
   social: { facebook: "", linkedin: "", x: "", instagram: "" },
 };
+
+/** Branch offices, from the company letterhead (Dec 2026). */
+export const BRANCHES = [
+  { name: "Malaba", country: "Uganda", note: "Head office" },
+  { name: "Busia", country: "Uganda" },
+  { name: "Mutukula", country: "Uganda" },
+  { name: "Elegu", country: "Uganda" },
+  { name: "Oraba", country: "Uganda" },
+  { name: "Mpondwe", country: "Uganda" },
+  { name: "Katuna", country: "Uganda" },
+  { name: "Entebbe", country: "Uganda" },
+  { name: "Jinja", country: "Uganda" },
+  { name: "Mombasa", country: "Kenya" },
+];
 
 export const NAV = [
   { href: "/", label: "Home" },

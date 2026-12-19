@@ -4,7 +4,8 @@ import Base from "../layouts/Base.astro";
 import Icon from "../components/Icon.astro";
 import CtaBand from "../components/CtaBand.astro";
 import ServiceIconCard from "../components/ServiceIconCard.astro";
-import { SITE, SERVICES, PARTNERS } from "../data/site.js";
+import Branches from "../components/Branches.astro";
+import { SITE, SERVICES, PARTNERS, BRANCHES } from "../data/site.js";
 import { url } from "../lib/url.js";
 import hero from "../assets/photos/about1.jpg";
 import office from "../assets/photos/OfficeShot2.jpg";
@@ -18,19 +19,19 @@ const years = new Date().getFullYear() - SITE.founded;
       <Image src={hero} alt="" widths={[640, 1024, 1600, 2200]} sizes="100vw" loading="eager" fetchpriority="high" />
     </div>
     <div class="wrap hero-inner">
-      <span class="eyebrow">Customs clearing &amp; forwarding · Kampala</span>
+      <span class="eyebrow">{SITE.strapline}</span>
       <h1>Your cargo, cleared and delivered without the guesswork.</h1>
       <p class="lede">
-        {SITE.name} handles customs clearance, freight forwarding and tax consultancy for importers and exporters in Uganda, led by former URA Customs expertise.
+        {SITE.name} clears and forwards cargo at Uganda's key border points and in Mombasa, with tax consultancy led by former URA Customs expertise.
       </p>
       <div class="btn-row" style="margin-top:2rem">
         <a class="btn btn-primary" href={url("/tax-estimator/")}><Icon name="calc" /> Estimate import taxes</a>
         <a class="btn btn-light" href={url("/contact/")}>Talk to our team <Icon name="arrow" /></a>
       </div>
       <ul class="hero-facts">
+        {SITE.aeo && <li>Authorised Economic Operator (AEO)</li>}
+        <li>{BRANCHES.length} branches in Uganda &amp; Kenya</li>
         <li>Operating since {SITE.founded}</li>
-        <li>Based in Nakawa, Kampala</li>
-        <li>Former URA Customs leadership</li>
       </ul>
     </div>
   </section>
@@ -51,7 +52,7 @@ const years = new Date().getFullYear() - SITE.founded;
   <section class="section navy">
     <div class="wrap">
       <div class="section-head">
-        <span class="eyebrow">Free tools</span>
+        <span class="eyebrow">Free tools · {SITE.tagline}</span>
         <h2>Know your duties before your goods arrive</h2>
         <p>Look up tariff lines from the EAC Common External Tariff and get an instant estimate of the taxes payable on general goods and motor vehicles.</p>
       </div>
@@ -91,8 +92,19 @@ const years = new Date().getFullYear() - SITE.founded;
         </div>
       </div>
       <div class="photo">
-        <Image src={office} alt="The Geroma Logistics team at work in their Kampala office" widths={[480, 800, 1000]} sizes="(min-width: 900px) 50vw, 100vw" />
+        <Image src={office} alt="The Geroma team at work in the office" widths={[480, 800, 1000]} sizes="(min-width: 900px) 50vw, 100vw" />
       </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="eyebrow">Where we work</span>
+        <h2>On the ground at the borders that matter</h2>
+        <p class="lede">From our head office at Malaba to branches at Uganda's main border posts, Entebbe, Jinja and Mombasa, we are where your cargo is.</p>
+      </div>
+      <Branches />
     </div>
   </section>
 

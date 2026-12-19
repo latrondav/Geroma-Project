@@ -9,7 +9,7 @@ import { getImage } from "astro:assets";
 
 interface Props { title?: string; description?: string; }
 const { title, description = SITE.description } = Astro.props;
-const fullTitle = title ? `${title} | ${SITE.shortName}` : `${SITE.name}: Customs Clearing & Forwarding in Kampala, Uganda`;
+const fullTitle = title ? `${title} | ${SITE.shortName}` : `${SITE.name}: International Clearing & Freight Forwarders, Uganda`;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const og = await getImage({ src: ogImage, width: 1200, height: 630, format: "jpg", fit: "cover" });
 const orgLd = {
@@ -18,13 +18,14 @@ const orgLd = {
   name: SITE.name,
   description: SITE.description,
   url: new URL(url("/"), Astro.site).href,
-  email: SITE.email,
-  telephone: SITE.phones[0],
+  email: SITE.emails[0],
+  telephone: SITE.phones,
   foundingDate: String(SITE.founded),
   address: {
     "@type": "PostalAddress",
     streetAddress: SITE.address.line1,
     addressLocality: SITE.address.city,
+    postOfficeBoxNumber: "10606",
     addressCountry: "UG",
   },
 };
@@ -37,7 +38,7 @@ const orgLd = {
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
-    <meta name="theme-color" content="#0f2f5c" />
+    <meta name="theme-color" content="#073252" />
     <link rel="icon" type="image/png" href={url("/favicon.png")} />
     <link rel="apple-touch-icon" href={url("/apple-touch-icon.png")} />
     <meta property="og:type" content="website" />

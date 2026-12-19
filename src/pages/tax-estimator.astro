@@ -7,14 +7,14 @@ import { SITE } from "../data/site.js";
 import { url } from "../lib/url.js";
 const thisYear = new Date().getFullYear();
 ---
-<Base title="Import tax estimator" description="Estimate Uganda import duty, VAT, withholding tax and levies on general goods and motor vehicles. Free tool by Geroma Logistics.">
+<Base title="Import tax estimator" description="Estimate Uganda import duty, VAT, withholding tax and levies on general goods and motor vehicles. Free tool by Geroma Limited.">
   <PageHero eyebrow="Free tool" title="Import tax estimator" intro="Get an instant estimate of the taxes payable on general goods or a motor vehicle imported into Uganda." />
 
   <section class="section">
     <div class="wrap est-grid" id="estimator"
       data-hs={url("/data/hs-codes.json")}
       data-vehicles={url("/data/vehicles.json")}
-      data-email={SITE.email}
+      data-email={SITE.emails[0]}
       data-whatsapp={SITE.whatsapp}>
       <div class="tool-shell">
         <div class="tabs" role="tablist" aria-label="Type of import">
@@ -125,7 +125,7 @@ const thisYear = new Date().getFullYear();
   }
   :global(.combo-list li) { padding: 0.6rem 0.75rem; border-radius: 6px; cursor: pointer; font-size: 0.95rem; }
   :global(.combo-list li small) { display: block; color: var(--muted); }
-  :global(.combo-list li[aria-selected="true"]), :global(.combo-list li:hover) { background: #e8eef8; }
+  :global(.combo-list li[aria-selected="true"]), :global(.combo-list li:hover) { background: var(--tint); }
   :global(.v-picked:not(:empty)) { margin-top: 0.9rem; padding: 0.75rem 0.9rem; border-radius: var(--radius-sm); background: #e3f4ea; font-size: 0.92rem; }
   .result-empty { text-align: center; padding: 1.5rem 0.5rem; }
   .result-empty .icon-badge { margin-inline: auto; }

@@ -4,9 +4,10 @@ import PageHero from "../components/PageHero.astro";
 import Icon from "../components/Icon.astro";
 import { SITE } from "../data/site.js";
 import { telHref, waHref } from "../lib/url.js";
+import Branches from "../components/Branches.astro";
 const mapSrc = `https://www.google.com/maps?q=${encodeURIComponent(SITE.address.mapQuery)}&output=embed`;
 ---
-<Base title="Contact us" description={`Contact ${SITE.name} in Nakawa, Kampala: phone, email and directions.`}>
+<Base title="Contact us" description={`Contact ${SITE.name} at Malaba and branches across Uganda and Kenya: phone, email and directions.`}>
   <PageHero eyebrow="Contact" title="Let's get your goods moving" intro="Call, email or send us a message with details of your shipment and we will get back to you." />
 
   <section class="section">
@@ -18,7 +19,7 @@ const mapSrc = `https://www.google.com/maps?q=${encodeURIComponent(SITE.address.
         </div>
         <div class="card contact-item">
           <span class="icon-badge"><Icon name="mail" /></span>
-          <div><h3>Email</h3><p><a href={`mailto:${SITE.email}`}>{SITE.email}</a></p></div>
+          <div><h3>Email</h3>{SITE.emails.map((e) => <p><a href={`mailto:${e}`}>{e}</a></p>)}</div>
         </div>
         {SITE.whatsapp && (
           <div class="card contact-item">
@@ -28,7 +29,7 @@ const mapSrc = `https://www.google.com/maps?q=${encodeURIComponent(SITE.address.
         )}
         <div class="card contact-item">
           <span class="icon-badge red"><Icon name="pin" /></span>
-          <div><h3>Visit us</h3><p>{SITE.address.line1}<br />{SITE.address.city}, {SITE.address.country}</p></div>
+          <div><h3>Head office</h3><p>{SITE.address.line1}<br />{SITE.address.city}, {SITE.address.country}</p><p class="muted small">{SITE.address.postal}</p></div>
         </div>
         {SITE.hours && (
           <div class="card contact-item">
@@ -38,7 +39,7 @@ const mapSrc = `https://www.google.com/maps?q=${encodeURIComponent(SITE.address.
         )}
       </div>
 
-      <form class="tool-shell" id="contact-form" data-email={SITE.email} data-whatsapp={SITE.whatsapp}>
+      <form class="tool-shell" id="contact-form" data-email={SITE.emails[0]} data-whatsapp={SITE.whatsapp}>
         <h2 style="font-size:1.6rem">Send us a message</h2>
         <p class="muted small">Your message opens in your email app{SITE.whatsapp ? " or WhatsApp" : ""}, ready to send. Nothing is stored on this website.</p>
         <div class="form-grid">
@@ -68,6 +69,14 @@ const mapSrc = `https://www.google.com/maps?q=${encodeURIComponent(SITE.address.
     </div>
   </section>
 
+  <section class="section" style="padding-top:0">
+    <div class="wrap">
+      <h2 style="font-size:1.6rem">Our branches</h2>
+      <p class="muted">Find us at major border points and entry ports. Call the head office to be connected to your nearest branch.</p>
+      <Branches />
+    </div>
+  </section>
+
   <section class="section white" style="padding-top:0;background:transparent">
     <div class="wrap">
       <div class="map">
@@ -83,7 +92,7 @@ const mapSrc = `https://www.google.com/maps?q=${encodeURIComponent(SITE.address.
   .contact-item .icon-badge { margin: 0; flex: none; }
   .contact-item h3 { font-size: 1.05rem; margin-bottom: 0.2rem; }
   .contact-item p { margin: 0; }
-  .map { border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow); border: 1px solid var(--line); background: #e8eef8; }
+  .map { border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow); border: 1px solid var(--line); background: var(--tint); }
   .map iframe { display: block; width: 100%; height: 380px; border: 0; }
 </style>
 <script>

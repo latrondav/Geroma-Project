@@ -5,7 +5,7 @@
 title: "Example: what changed in the 2026/27 budget for importers"
 description: "One-sentence summary shown in the blog list and in search results."
 date: 2027-01-15
-author: "Geroma Logistics"
+author: "Geroma Limited"
 draft: true
 ---
 

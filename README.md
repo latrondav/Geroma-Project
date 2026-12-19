@@ -1,6 +1,6 @@
-# Geroma Logistics website
+# Geroma Limited website
 
-Website for **Geroma Logistics Limited**, a customs clearing and forwarding agent in Nakawa, Kampala.
+Website for **Geroma Limited**, international clearing & freight forwarders ("Your Tax Defender"). Head office: Plot 122, Gelle Building, Malaba; branches at Uganda's main border points, Entebbe, Jinja and Mombasa (Kenya).
 Live at <https://geromalogistics.com>.
 
 It is a fast static site with two free tools for importers:
@@ -43,7 +43,8 @@ src/
   pages/                One file per page; pages/blog/ for the blog
   content/blog/         Blog posts as Markdown (see _example-post.md)
   components/, layouts/ Header, footer, shared layout
-  assets/               Photos and logo (optimised to WebP at build time)
+  assets/               Photos and logos (optimised to WebP at build time)
+brand/                  Original logo artwork (source for the files below)
 public/data/            hs-codes.json, vehicles.json (generated, see below)
 scripts/export_data.py  Regenerates public/data/ from the legacy SQLite database
 scripts/check_links.py  Checks the built site for broken internal links
@@ -51,9 +52,22 @@ tests/                  node:test suites + fixtures from the old calculator
 legacy/GeromaDb.sqlite3 Database from the old Django site, kept as the data source
 ```
 
+## Brand
+
+- Colours, sampled from the logo and letterhead, are set at the top of `src/styles/global.css`:
+  - Navy `#073252`
+  - Steel blue `#0b5c8c`
+  - Red accent `#c62f38`
+- Logos:
+  - `src/assets/logo-mark.png`: the round emblem, used in the header.
+  - `src/assets/logo-full.png`: the full logo, for light backgrounds.
+  - `src/assets/logo-full-white.png`: the full logo in white, used in the footer.
+  - `public/favicon.png` and `public/apple-touch-icon.png`: the browser and phone icons.
+- All logo files were made from `brand/geroma-logo-original.jpeg`, with the white background made transparent. A vector (SVG) version from the designer would give sharper results.
+
 ## Common edits
 
-**Contact details, team or services.** Edit `src/data/site.js`.
+**Contact details, branches, team or services.** Edit `src/data/site.js`.
 
 - Team photos go in `src/assets/team/`; reference them by file name.
 - Leave `photo` empty to show the person's initials instead.
@@ -108,7 +122,7 @@ One-time setup:
    3. After DNS propagates (minutes to a few hours), tick **Enforce HTTPS** in the Pages settings.
    4. Re-run the workflow (Actions → Deploy to GitHub Pages → Run workflow) so the build switches to the root path.
 
-   **Email warning:** `info@geromalogistics.com` depends on the domain's MX records. Change only the A/CNAME records above. Do not delete MX or TXT records.
+   **Email warning:** the domain email (e.g. `fotyama@geromalogistics.com`) depends on the domain's MX records. Change only the A/CNAME records above. Do not delete MX or TXT records.
 
 4. Once the new site is confirmed live on the domain, the PythonAnywhere web app can be switched off.
 
@@ -143,19 +157,20 @@ The original site (Django 4.2, SQLite, Bootstrap template) is preserved at git t
 
 ## Content to confirm with Geroma before launch
 
-These items were carried over from the old site and look incomplete or uncertain. They are marked `TODO(confirm)` in `src/data/site.js`.
+The contact details, branches and slogan were updated from the company letterhead (December 2026). The items below are still uncertain and are marked `TODO(confirm)` in `src/data/site.js`.
 
-**Contact and location:**
+**Business details:**
 
-- **Phone numbers.** `+256 701 123654` and `+256 787 987456` look like template placeholders.
-- **WhatsApp number, opening hours and social media links.** These are not set yet, so they are hidden on the site.
-- **Map location.** The old map pointed at the Empire State Building. It now searches "Nakawa, Kampala"; replace it with the exact building pin.
+- **AEO status.** The letterhead carries an "Authorised Economic Operator" watermark, and the homepage now states it. Confirm the accreditation is current.
+- **Founding year.** The history says 2005, but the Executive Director's bio says he joined in 2012. "Operating since" and the "21+ years" figure are calculated from 2005.
+- **Emails.** The site lists `fotyama@geromalogistics.com` and `fotyama@yahoo.co.uk`, as on the letterhead. Confirm both should be public; the old site used `info@geromalogistics.com`.
+- **Map location.** The map currently searches "Malaba, Uganda". Replace it with the exact pin for Gelle Building.
+- **Not set yet, so hidden on the site:** WhatsApp number, opening hours, social media links.
 
 **Company history and people:**
 
-- **Founding year.** The history says 2005, but the Executive Director's bio says he joined in 2012. The "21+ years" figure on the homepage is calculated from 2005.
-- **Team photos** for Otyama Francis, Otyama Rachel and Owachgiu Osbert are missing, so initials are shown. Honorifics were dropped because several were wrong.
-- **Partners.** Only the COSCO logo survived; the other logos belonged to the old student site. Confirm COSCO and add any real partners.
+- **Team.** The list comes from the old site; check it is still current. Photos are missing for Otyama Francis, Otyama Rachel and Owachgiu Osbert, so initials are shown.
+- **Partners.** Only the COSCO logo survived from the old site; confirm it, and add any real partners.
 
 **Tax estimator rules.** These have not been reviewed since October 2023:
 
